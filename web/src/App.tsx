@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BottomNav } from './components/BottomNav'
 import { NAV } from './components/nav'
 import { Sidebar } from './components/Sidebar'
+import { SmokeBackground } from './components/SmokeBackground'
 import { useNow } from './hooks/useNow'
 import { useSensorData } from './useSensorData'
 import { formatRelative } from './lib/format'
@@ -20,10 +21,11 @@ export default function App() {
   const lastUpdated = latest?.TimestampUnixMs ? formatRelative(latest.TimestampUnixMs, now) : 'No data'
 
   return (
-    <div className="flex min-h-dvh">
+    <div className="relative isolate flex min-h-dvh">
+      <SmokeBackground />
       <Sidebar page={page} onNavigate={setPage} collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)} />
       <main className="min-w-0 flex-1 overflow-y-auto pb-20 md:pb-0">
-        <div className="mx-auto max-w-[1200px] p-4 md:p-8">
+        <div className="p-4 md:pt-3 md:pb-8 md:pl-3 md:pr-3">
           {!firebaseConfigured && (
             <div className="mb-6 rounded-xl border border-warn bg-warn-bg p-4 text-sm text-warn">
               <strong>Firebase setup required.</strong> Copy <code>.env.example</code> to <code>.env.local</code>,

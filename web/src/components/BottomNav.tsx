@@ -5,7 +5,7 @@ export function BottomNav({ page, onNavigate }: { page: Page; onNavigate: (page:
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-10 flex justify-around border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-10 flex justify-around border-t border-line bg-page/75 backdrop-blur-md pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {NAV.map(({ id, label, Icon }) => {
         const active = id === page

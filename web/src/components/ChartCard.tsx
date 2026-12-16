@@ -27,7 +27,7 @@ export function ChartCard({ title, data, dataKey, unit, withRanges = false, clas
   const end = data.length ? data[data.length - 1].ts : 0
   const shown = data.filter((reading) => reading.ts >= end - SPAN[withRanges ? range : '24h'])
   const tickFormatter = (timestamp: number) => (range === '7d' && withRanges ? formatDay(timestamp) : formatClock(timestamp))
-  const axis = { fontSize: 12, fill: '#6b6a65' }
+  const axis = { fontSize: 12, fill: '#9aa6d6' }
 
   return (
     <Card className={`flex flex-col ${className}`}>
@@ -42,7 +42,7 @@ export function ChartCard({ title, data, dataKey, unit, withRanges = false, clas
                 aria-pressed={range === item.id}
                 onClick={() => setRange(item.id)}
                 className={`rounded-lg px-3 py-1.5 text-[13px] ${
-                  range === item.id ? 'bg-accent-soft font-semibold text-accent' : 'bg-page text-muted'
+                  range === item.id ? 'bg-accent-soft font-semibold text-ink' : 'bg-page/60 text-muted hover:text-ink'
                 }`}
               >
                 {item.label}
@@ -58,7 +58,7 @@ export function ChartCard({ title, data, dataKey, unit, withRanges = false, clas
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={shown} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-              <CartesianGrid vertical={false} stroke="#e1e0d9" />
+              <CartesianGrid vertical={false} stroke="#0a2472" />
               <XAxis
                 dataKey="ts"
                 type="number"
@@ -79,6 +79,10 @@ export function ChartCard({ title, data, dataKey, unit, withRanges = false, clas
                 width={48}
               />
               <Tooltip
+                contentStyle={{ background: '#00072d', border: '1px solid #0a2472', borderRadius: 8, color: '#e0e6f8' }}
+                labelStyle={{ color: '#9aa6d6' }}
+                itemStyle={{ color: '#e0e6f8' }}
+                cursor={{ stroke: '#123499' }}
                 labelFormatter={(label) =>
                   typeof label === 'number' ? `${formatDay(label)}, ${formatClock(label)}` : String(label ?? '')
                 }
@@ -90,10 +94,10 @@ export function ChartCard({ title, data, dataKey, unit, withRanges = false, clas
               <Area
                 type="monotone"
                 dataKey={dataKey}
-                stroke="#2a78d6"
+                stroke="#8fa4ff"
                 strokeWidth={2.5}
-                fill="#2a78d6"
-                fillOpacity={0.1}
+                fill="#1133f0"
+                fillOpacity={0.25}
                 dot={false}
                 isAnimationActive={false}
               />

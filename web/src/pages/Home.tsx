@@ -39,9 +39,8 @@ export function Home({ readings, latest, now, loading }: Props) {
 
   return (
     <div className="space-y-6">
-      <header className="flex items-start justify-between gap-4">
+      <header className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-[13px] font-semibold uppercase tracking-wide text-accent">ESP32 Environmental Monitor</p>
           <h1 className="mt-1 text-[28px] font-bold leading-tight">Main Dashboard</h1>
           <p className="mt-1 text-[13px] text-muted">
             {latest?.TimestampUnixMs ? `Last updated ${lastUpdated}` : 'Waiting for sensor data'}
@@ -52,12 +51,12 @@ export function Home({ readings, latest, now, loading }: Props) {
 
       {loading && <p role="status" className="text-sm text-muted">Connecting to sensor database…</p>}
       {!loading && !latest && (
-        <p role="status" className="rounded-xl border border-line bg-white p-5 text-sm text-muted">
+        <p role="status" className="rounded-xl border border-line bg-surface/80 p-5 text-sm text-muted">
           No sensor data has been uploaded yet. Check that the ESP32 is online and Firebase is configured.
         </p>
       )}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-2 lg:gap-2">
         <MetricCard
           label="Temperature"
           value={typeof temperature === 'number' ? `${temperature.toFixed(1)}°C` : '—'}

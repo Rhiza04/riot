@@ -14,7 +14,7 @@ export function Analysis({ readings }: { readings: Reading[] }) {
         <ComfortCard percent={comfortPercent(readings)} />
         <InsightCard text={insightText(readings)} />
       </div>
-      <div className="rounded-xl border border-line bg-white p-5">
+      <div className="rounded-xl border border-line bg-surface/80 p-5">
         <h2 className="font-bold">Configured comfort range</h2>
         <p className="mt-2 text-sm text-muted">
           {COMFORT.tempMin}–{COMFORT.tempMax}°C and {COMFORT.rhMin}–{COMFORT.rhMax}% relative humidity.

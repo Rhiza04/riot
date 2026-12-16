@@ -16,8 +16,8 @@ export default defineConfig({
         description: 'ESP32 temperature and humidity monitor',
         display: 'standalone',
         start_url: '/',
-        theme_color: '#2A78D6',
-        background_color: '#F4F4F1',
+        theme_color: '#00072D',
+        background_color: '#00072D',
         icons: [
           { src: '/pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/pwa-512.png', sizes: '512x512', type: 'image/png' },

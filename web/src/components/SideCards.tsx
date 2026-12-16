@@ -9,7 +9,7 @@ export function ComfortCard({ percent }: { percent: number }) {
       <p className={labelClass}>Comfortable readings, last 24 hours</p>
       <p className="mt-2 text-3xl font-bold">{percent}%</p>
       <div
-        className="mt-3 h-2 rounded-full bg-page"
+        className="mt-3 h-2 rounded-full bg-line"
         role="progressbar"
         aria-valuenow={percent}
         aria-valuemin={0}
