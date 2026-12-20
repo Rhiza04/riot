@@ -22,7 +22,7 @@ export function Sidebar({ page, onNavigate, collapsed, onToggle }: Props) {
           onClick={onToggle}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           aria-expanded={!collapsed}
-          className="grid size-9 place-items-center rounded-lg border border-line bg-surface text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+          className="grid size-9 cursor-pointer place-items-center rounded-lg border border-line bg-surface text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
         >
           <Menu size={18} />
         </button>
@@ -38,7 +38,7 @@ export function Sidebar({ page, onNavigate, collapsed, onToggle }: Props) {
               title={collapsed ? label : undefined}
               aria-current={active ? 'page' : undefined}
               onClick={() => onNavigate(id)}
-              className={`flex h-11 items-center gap-4 rounded-lg text-[15px] focus-visible:outline-2 focus-visible:outline-accent ${collapsed ? 'justify-center' : 'px-4'
+              className={`flex h-11 cursor-pointer items-center gap-4 rounded-lg text-[15px] focus-visible:outline-2 focus-visible:outline-accent ${collapsed ? 'justify-center' : 'px-4'
                 } ${active ? 'bg-accent-soft font-semibold text-ink' : 'text-muted hover:bg-surface hover:text-ink'}`}
             >
               <Icon size={20} aria-hidden />
