@@ -1,4 +1,4 @@
-# ESP32 Environmental Monitoring System
+# RIoT
 
 A dual-sensor IoT environmental monitoring system built using ESP32, DHT22, DS18B20, SSD1306 OLED, and Firebase Realtime Database.
 
