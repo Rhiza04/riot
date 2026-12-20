@@ -17,3 +17,12 @@ export function formatHour12(hour: number): string {
   const normalized = ((hour % 24) + 24) % 24
   return `${normalized % 12 || 12} ${normalized < 12 ? 'AM' : 'PM'}`
 }
+
+export function formatTableTimestamp(timestamp: number, readableTs?: string): string {
+  if (readableTs && readableTs.length >= 16) {
+    return readableTs.slice(0, 16)
+  }
+  const d = new Date(timestamp)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}

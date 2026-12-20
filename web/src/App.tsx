@@ -16,7 +16,7 @@ import { firebaseConfigured } from './firebase'
 export default function App() {
   const [page, setPage] = useState<Page>('home')
   const [collapsed, setCollapsed] = useState(false)
-  const { latest, readings, loading, error } = useSensorData()
+  const { latest, readings, dapurLatest, dapurReadings, loading, error } = useSensorData()
   const now = useNow()
   const lastUpdated = latest?.TimestampUnixMs ? formatRelative(latest.TimestampUnixMs, now) : 'No data'
 
@@ -25,7 +25,7 @@ export default function App() {
       <SmokeBackground />
       <Sidebar page={page} onNavigate={setPage} collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)} />
       <main className="min-w-0 flex-1 overflow-y-auto pb-20 md:pb-0">
-        <div className="p-4 md:pt-3 md:pb-8 md:pl-3 md:pr-3">
+        <div className="p-4 md:px-6 md:pt-5 md:pb-7">
           {!firebaseConfigured && (
             <div className="mb-6 rounded-xl border border-warn bg-warn-bg p-4 text-sm text-warn">
               <strong>Firebase setup required.</strong> Copy <code>.env.example</code> to <code>.env.local</code>,
@@ -38,7 +38,16 @@ export default function App() {
             </div>
           )}
 
-          {page === 'home' && <Home readings={readings} latest={latest} now={now} loading={loading} />}
+          {page === 'home' && (
+            <Home
+              readings={readings}
+              latest={latest}
+              dapurReadings={dapurReadings}
+              dapurLatest={dapurLatest}
+              now={now}
+              loading={loading}
+            />
+          )}
           {page === 'history' && <History readings={readings} />}
           {page === 'analysis' && <Analysis readings={readings} />}
           {page === 'settings' && (

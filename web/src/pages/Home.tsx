@@ -1,12 +1,15 @@
-import { ChartCard } from '../components/ChartCard'
-import { ComfortBanner } from '../components/ComfortBanner'
-import { MetricCard } from '../components/MetricCard'
-import { ComfortCard, DeviceCard, InsightCard } from '../components/SideCards'
+import { useEffect, useState } from 'react'
+import { CompanionSensorCard } from '../components/dashboard/CompanionSensorCard'
+import { ExpandedSensorDetail } from '../components/dashboard/ExpandedSensorDetail'
+import {
+  Dht22OverviewCard,
+  Ky026OverviewCard,
+  Mq2OverviewCard,
+} from '../components/dashboard/SensorOverviewCard'
 import { StatusBadge } from '../components/StatusBadge'
-import { condensationRisk, dewPoint, heatIndex, humidityLabel, isComfortable } from '../lib/climate'
+import { getKy026SafetyLevel, getMq2SafetyLevel } from '../lib/dapur'
 import { formatRelative } from '../lib/format'
-import { comfortPercent, insightText } from '../lib/insights'
-import type { LatestSensorData, Reading } from '../types'
+import type { DapurReading, LatestDapurData, LatestSensorData, Reading, SelectedSensorId } from '../types'
 
 const MINUTE = 60 * 1000
 const ACTIVE_WINDOW = 20 * MINUTE
@@ -14,98 +17,246 @@ const ACTIVE_WINDOW = 20 * MINUTE
 interface Props {
   readings: Reading[]
   latest: LatestSensorData | null
+  dapurReadings: DapurReading[]
+  dapurLatest: LatestDapurData | null
   now: number
   loading: boolean
 }
 
-function isOnline(latest: LatestSensorData | null, now: number): boolean {
-  const timestamp = latest?.TimestampUnixMs
-  return typeof timestamp === 'number' && timestamp <= now && now - timestamp <= ACTIVE_WINDOW
+function latestUnixMs(latest: LatestSensorData | null, dapurLatest: LatestDapurData | null): number | null {
+  const mejaTs = typeof latest?.TimestampUnixMs === 'number' ? latest.TimestampUnixMs : null
+  const dapurTs =
+    typeof dapurLatest?.TimestampUnixMs === 'number'
+      ? dapurLatest.TimestampUnixMs
+      : typeof dapurLatest?.TImestampUnixMs === 'number'
+        ? dapurLatest.TImestampUnixMs
+        : null
+  if (mejaTs !== null && dapurTs !== null) return Math.max(mejaTs, dapurTs)
+  return mejaTs ?? dapurTs
 }
 
-function tempDelta(readings: Reading[], latest: Reading): string {
-  const target = latest.ts - 60 * MINUTE
-  const past = readings.find((reading) => reading.ts <= target)
-  if (!past) return 'Not enough history yet'
-  const delta = latest.temp - past.temp
-  return `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}° vs 1 hour ago`
+function isOnline(ts: number | null, now: number): boolean {
+  return typeof ts === 'number' && ts <= now && now - ts <= ACTIVE_WINDOW
 }
 
-export function Home({ readings, latest, now, loading }: Props) {
-  const latestReading = readings[readings.length - 1]
-  const lastUpdated = latest?.TimestampUnixMs ? formatRelative(latest.TimestampUnixMs, now) : 'No data'
-  const humidity = latestReading?.rh
-  const temperature = latestReading?.temp
+export function Home({ readings, latest, dapurReadings, dapurLatest, now, loading }: Props) {
+  const [selectedSensor, setSelectedSensor] = useState<SelectedSensorId | null>(null)
+
+  useEffect(() => {
+    if (!selectedSensor) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedSensor(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [selectedSensor])
+
+  const lastTs = latestUnixMs(latest, dapurLatest)
+  const lastUpdated = lastTs ? formatRelative(lastTs, now) : null
+
+  const latestMejaReading = readings[readings.length - 1]
+  const latestDapurReading = dapurReadings[dapurReadings.length - 1]
+
+  const mejaDhtOk = latest?.DHT22?.Status === undefined || latest.DHT22.Status === 'OK'
+  const mejaLive = {
+    temp: mejaDhtOk && typeof latest?.DHT22?.Temperature === 'number' ? latest.DHT22.Temperature : latestMejaReading?.temp,
+    rh: mejaDhtOk && typeof latest?.DHT22?.Humidity === 'number' ? latest.DHT22.Humidity : latestMejaReading?.rh,
+  }
+
+  const dapurDhtOk = dapurLatest?.DHT22?.Status === undefined || dapurLatest.DHT22.Status === 'OK'
+  const dapurMq2Ok = dapurLatest?.['MQ-2']?.Status === undefined || dapurLatest['MQ-2'].Status === 'OK'
+  const dapurKyOk = dapurLatest?.['KY-026']?.Status === undefined || dapurLatest['KY-026'].Status === 'OK'
+
+  const dapurLive = {
+    temp:
+      dapurDhtOk && typeof dapurLatest?.DHT22?.Temperature === 'number'
+        ? dapurLatest.DHT22.Temperature
+        : latestDapurReading?.temp,
+    rh:
+      dapurDhtOk && typeof dapurLatest?.DHT22?.Humidity === 'number'
+        ? dapurLatest.DHT22.Humidity
+        : latestDapurReading?.rh,
+    mq2Ppm:
+      dapurMq2Ok && typeof dapurLatest?.['MQ-2']?.PPM === 'number'
+        ? dapurLatest['MQ-2'].PPM
+        : latestDapurReading?.mq2Ppm,
+    mq2Adc:
+      dapurMq2Ok && typeof dapurLatest?.['MQ-2']?.ADC === 'number'
+        ? dapurLatest['MQ-2'].ADC
+        : latestDapurReading?.mq2Adc,
+    ky026Adc:
+      dapurKyOk && typeof dapurLatest?.['KY-026']?.ADC === 'number'
+        ? dapurLatest['KY-026'].ADC
+        : latestDapurReading?.ky026Adc,
+  }
+
+  const mq2Safety = getMq2SafetyLevel(dapurLive.mq2Ppm)
+  const ky026Safety = getKy026SafetyLevel(dapurLive.ky026Adc)
+  const dapurDhtHasData = typeof dapurLive.temp === 'number' && typeof dapurLive.rh === 'number'
+  const mejaDhtHasData = typeof mejaLive.temp === 'number' && typeof mejaLive.rh === 'number'
+
+  const dapurExpanded = selectedSensor !== null && selectedSensor !== 'meja-dht22'
+  const mejaExpanded = selectedSensor === 'meja-dht22'
 
   return (
     <div className="space-y-6">
-      <header className="flex items-start justify-between gap-2">
+      <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="mt-1 text-[28px] font-bold leading-tight">Main Dashboard</h1>
+          <h1 className="text-[28px] font-bold leading-tight text-ink">Main Dashboard</h1>
           <p className="mt-1 text-[13px] text-muted">
-            {latest?.TimestampUnixMs ? `Last updated ${lastUpdated}` : 'Waiting for sensor data'}
+            {lastUpdated ? `Last updated ${lastUpdated}` : 'Waiting for sensor data'}
+            {'  •  '}
+            Klik kartu sensor untuk detail history & analisis
           </p>
         </div>
-        <StatusBadge online={isOnline(latest, now)} />
+        <StatusBadge online={isOnline(lastTs, now)} />
       </header>
 
-      {loading && <p role="status" className="text-sm text-muted">Connecting to sensor database…</p>}
-      {!loading && !latest && (
-        <p role="status" className="rounded-xl border border-line bg-surface/80 p-5 text-sm text-muted">
-          No sensor data has been uploaded yet. Check that the ESP32 is online and Firebase is configured.
+      {loading && (
+        <p role="status" className="text-sm text-muted">
+          Connecting to sensor database…
         </p>
       )}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-2 lg:gap-2">
-        <MetricCard
-          label="Temperature"
-          value={typeof temperature === 'number' ? `${temperature.toFixed(1)}°C` : '—'}
-          sub={latestReading ? tempDelta(readings, latestReading) : 'Waiting for valid DHT22 data'}
-        />
-        <MetricCard
-          label="Humidity"
-          value={typeof humidity === 'number' ? `${humidity}%` : '—'}
-          sub={typeof humidity === 'number' ? humidityLabel(humidity) : 'Waiting for valid DHT22 data'}
-        />
-        <MetricCard
-          label="Feels like"
-          value={latestReading ? `${heatIndex(latestReading.temp, latestReading.rh).toFixed(1)}°C` : '—'}
-          sub="Heat index estimate"
-        />
-        <MetricCard
-          label="Dew point"
-          value={latestReading ? `${dewPoint(latestReading.temp, latestReading.rh).toFixed(1)}°C` : '—'}
-          sub={latestReading ? condensationRisk(latestReading.rh) : 'Waiting for valid DHT22 data'}
-        />
-      </div>
+      {/* Default View: 2 Main Grids Only (Dapur + Meja) */}
+      {selectedSensor === null && (
+        <div className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(290px,1fr)]">
+          {/* Grid Dapur */}
+          <section className="flex flex-col gap-4 rounded-xl border border-line bg-surface/80 p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xl font-bold text-ink">Dapur</h2>
+              <span className="rounded-full border border-line bg-page/60 px-2.5 py-1 text-xs text-muted">
+                3 Sensors • Klik untuk detail
+              </span>
+            </div>
 
-      {latestReading && !isComfortable(latestReading) && <ComfortBanner latest={latestReading} />}
+            <div className="grid flex-1 gap-3.5 md:grid-cols-3">
+              <Dht22OverviewCard
+                temperature={dapurLive.temp}
+                humidity={dapurLive.rh}
+                statusOk={dapurDhtHasData}
+                onClick={() => setSelectedSensor('dapur-dht22')}
+              />
+              <Mq2OverviewCard
+                ppm={dapurLive.mq2Ppm}
+                adc={dapurLive.mq2Adc}
+                safetyLevel={mq2Safety}
+                onClick={() => setSelectedSensor('dapur-mq2')}
+              />
+              <Ky026OverviewCard
+                adc={dapurLive.ky026Adc}
+                safetyLevel={ky026Safety}
+                onClick={() => setSelectedSensor('dapur-ky026')}
+              />
+            </div>
+          </section>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <ChartCard
-          className="lg:col-span-8 lg:min-h-[412px]"
-          title="Temperature, last 24 hours"
-          data={readings}
-          dataKey="temp"
-          unit="°"
-          withRanges
-        />
-        <div className="flex flex-col gap-6 lg:col-span-4">
-          <ComfortCard percent={comfortPercent(readings)} />
-          <InsightCard text={insightText(readings)} />
+          {/* Grid Meja (DHT22 identical to Dapur) */}
+          <section className="flex flex-col gap-4 rounded-xl border border-line bg-surface/80 p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xl font-bold text-ink">Meja</h2>
+              <span className="rounded-full border border-line bg-page/60 px-2.5 py-1 text-xs text-muted">
+                1 Sensor • Klik untuk detail
+              </span>
+            </div>
+
+            <div className="flex flex-1">
+              <Dht22OverviewCard
+                temperature={mejaLive.temp}
+                humidity={mejaLive.rh}
+                statusOk={mejaDhtHasData}
+                onClick={() => setSelectedSensor('meja-dht22')}
+              />
+            </div>
+          </section>
         </div>
-        <ChartCard
-          className="lg:col-span-8 lg:min-h-[224px]"
-          title="Humidity, last 24 hours"
-          data={readings}
-          dataKey="rh"
-          unit="%"
-          withRanges
-        />
-        <div className="lg:col-span-4">
-          <DeviceCard latest={latest} lastUpdated={lastUpdated} />
+      )}
+
+      {/* Expanded Dapur Sensor Case (Dapur expanded left + Meja compact right) */}
+      {dapurExpanded && (
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px] 2xl:grid-cols-[minmax(0,1fr)_428px]">
+          <ExpandedSensorDetail
+            selected={selectedSensor}
+            onSelect={setSelectedSensor}
+            onClose={() => setSelectedSensor(null)}
+            mejaReadings={readings}
+            dapurReadings={dapurReadings}
+            dapurLive={dapurLive}
+            mejaLive={mejaLive}
+          />
+
+          <section className="flex flex-col gap-3.5 rounded-xl border border-line bg-surface/80 p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xl font-bold text-ink">Meja</h2>
+              <span className="rounded-full bg-page/60 px-2.5 py-1 text-xs text-muted">1 Sensor</span>
+            </div>
+
+            <CompanionSensorCard
+              title="DHT22"
+              subtitle="Suhu (°C) & Humidity (%)"
+              valueText={
+                mejaDhtHasData ? `${mejaLive.temp!.toFixed(1)}°C   •   ${Math.round(mejaLive.rh!)}%` : '—   •   —'
+              }
+              okBadgeText={mejaDhtHasData ? 'OK' : undefined}
+              onClick={() => setSelectedSensor('meja-dht22')}
+            />
+          </section>
         </div>
-      </div>
+      )}
+
+      {/* Expanded Meja DHT22 Case (Dapur compact left + Meja expanded right) */}
+      {mejaExpanded && (
+        <div className="grid items-start gap-6 xl:grid-cols-[320px_minmax(0,1fr)] 2xl:grid-cols-[428px_minmax(0,1fr)]">
+          <section className="flex flex-col gap-3.5 rounded-xl border border-line bg-surface/80 p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xl font-bold text-ink">Dapur</h2>
+              <span className="rounded-full bg-page/60 px-2.5 py-1 text-xs text-muted">3 Sensors</span>
+            </div>
+
+            <CompanionSensorCard
+              title="DHT22"
+              subtitle="Suhu (°C) & Humidity (%)"
+              valueText={
+                dapurDhtHasData
+                  ? `${dapurLive.temp!.toFixed(1)}°C   •   ${Math.round(dapurLive.rh!)}%`
+                  : '—   •   —'
+              }
+              okBadgeText={dapurDhtHasData ? 'OK' : undefined}
+              onClick={() => setSelectedSensor('dapur-dht22')}
+            />
+            <CompanionSensorCard
+              title="MQ-2"
+              subtitle="PPM 300–10.000 • ADC 0–4095"
+              valueText={
+                typeof dapurLive.mq2Ppm === 'number' || typeof dapurLive.mq2Adc === 'number'
+                  ? `${typeof dapurLive.mq2Ppm === 'number' ? `${Math.round(dapurLive.mq2Ppm)} ppm` : '—'}  •  ${
+                      typeof dapurLive.mq2Adc === 'number' ? `${Math.round(dapurLive.mq2Adc)} ADC` : '—'
+                    }`
+                  : '—  •  —'
+              }
+              badgeLevel={mq2Safety}
+              onClick={() => setSelectedSensor('dapur-mq2')}
+            />
+            <CompanionSensorCard
+              title="KY-026"
+              subtitle="Detektor Api • ADC 0–4095"
+              valueText={typeof dapurLive.ky026Adc === 'number' ? `${Math.round(dapurLive.ky026Adc)} ADC` : '—'}
+              badgeLevel={ky026Safety}
+              onClick={() => setSelectedSensor('dapur-ky026')}
+            />
+          </section>
+
+          <ExpandedSensorDetail
+            selected="meja-dht22"
+            onSelect={setSelectedSensor}
+            onClose={() => setSelectedSensor(null)}
+            mejaReadings={readings}
+            dapurReadings={dapurReadings}
+            dapurLive={dapurLive}
+            mejaLive={mejaLive}
+          />
+        </div>
+      )}
     </div>
   )
 }
