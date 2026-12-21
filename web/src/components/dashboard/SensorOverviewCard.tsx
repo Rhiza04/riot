@@ -6,13 +6,12 @@ import { StatusPillGrid } from './StatusPillGrid'
 interface ShellProps {
   title: string
   subtitle: string
-  footerHint: string
   onClick: () => void
   children: ReactNode
   bottomContent: ReactNode
 }
 
-function SensorCardShell({ title, subtitle, footerHint, onClick, children, bottomContent }: ShellProps) {
+function SensorCardShell({ title, subtitle, onClick, children, bottomContent }: ShellProps) {
   return (
     <button
       type="button"
@@ -56,7 +55,6 @@ export function Dht22OverviewCard({
     <SensorCardShell
       title="DHT22"
       subtitle="Suhu & Humidity"
-      footerHint="History & analisis"
       onClick={onClick}
       bottomContent={
         <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-page/60 px-2.5 py-2 text-[11px]">
@@ -103,7 +101,6 @@ export function Mq2OverviewCard({
     <SensorCardShell
       title="MQ-2"
       subtitle="Gas & Asap"
-      footerHint="History & analisis"
       onClick={onClick}
       bottomContent={<StatusPillGrid activeLevel={safetyLevel} compact />}
     >
@@ -141,7 +138,6 @@ export function Ky026OverviewCard({
     <SensorCardShell
       title="KY-026"
       subtitle="Detektor Api"
-      footerHint="History & analisis"
       onClick={onClick}
       bottomContent={<StatusPillGrid activeLevel={safetyLevel} compact />}
     >
