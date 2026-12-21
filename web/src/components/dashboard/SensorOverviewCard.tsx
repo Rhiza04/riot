@@ -36,12 +36,6 @@ function SensorCardShell({ title, subtitle, footerHint, onClick, children, botto
 
       <div className="w-full space-y-2.5">
         {bottomContent}
-        <div className="flex w-full items-center justify-between gap-2 rounded-lg bg-info-bg/55 px-2.5 py-2 text-[11px] transition-colors duration-200 group-hover:bg-info-bg/90">
-          <span className="text-muted">{footerHint}</span>
-          <span className="shrink-0 font-semibold text-accent transition-transform duration-200 group-hover:translate-x-0.5">
-            Buka Detail →
-          </span>
-        </div>
       </div>
     </button>
   )

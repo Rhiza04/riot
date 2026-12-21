@@ -126,7 +126,7 @@ export function Home({ readings, latest, dapurReadings, dapurLatest, now, loadin
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-xl font-bold text-ink">Dapur</h2>
               <span className="rounded-full border border-line bg-page/60 px-2.5 py-1 text-xs text-muted">
-                3 Sensors • Klik untuk detail
+                3 Sensors
               </span>
             </div>
 
@@ -156,7 +156,7 @@ export function Home({ readings, latest, dapurReadings, dapurLatest, now, loadin
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-xl font-bold text-ink">Meja</h2>
               <span className="rounded-full border border-line bg-page/60 px-2.5 py-1 text-xs text-muted">
-                1 Sensor • Klik untuk detail
+                1 Sensor
               </span>
             </div>
 
@@ -229,9 +229,8 @@ export function Home({ readings, latest, dapurReadings, dapurLatest, now, loadin
               subtitle="PPM 300–10.000 • ADC 0–4095"
               valueText={
                 typeof dapurLive.mq2Ppm === 'number' || typeof dapurLive.mq2Adc === 'number'
-                  ? `${typeof dapurLive.mq2Ppm === 'number' ? `${Math.round(dapurLive.mq2Ppm)} ppm` : '—'}  •  ${
-                      typeof dapurLive.mq2Adc === 'number' ? `${Math.round(dapurLive.mq2Adc)} ADC` : '—'
-                    }`
+                  ? `${typeof dapurLive.mq2Ppm === 'number' ? `${Math.round(dapurLive.mq2Ppm)} ppm` : '—'}  •  ${typeof dapurLive.mq2Adc === 'number' ? `${Math.round(dapurLive.mq2Adc)} ADC` : '—'
+                  }`
                   : '—  •  —'
               }
               badgeLevel={mq2Safety}
