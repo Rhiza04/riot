@@ -45,12 +45,12 @@
 // 3. PIN CONFIGURATION
 // =====================================================
 
-#define DHT_PIN       27
+#define DHT_PIN       32
 #define DHT_TYPE      DHT22
 
 // Use ADC1 pins (GPIO 32-39) because ADC2 cannot be used while Wi-Fi is active.
-#define MQ2_PIN       34
-#define KY026_PIN     35
+#define MQ2_PIN       35
+#define KY026_PIN     34
 
 // =====================================================
 // 4. ADC & MQ-2 CALIBRATION CONFIGURATION
