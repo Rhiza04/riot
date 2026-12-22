@@ -63,3 +63,50 @@ body {
   opacity: 0.55;
   mask-image: radial-gradient(120% 90% at 20% 15%, #000 30%, transparent 85%);
 }
+
+@keyframes sensor-detail-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sensor-detail-panel {
+  animation: sensor-detail-enter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@supports (view-transition-name: none) {
+  ::view-transition-group(*) {
+    animation-duration: 300ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::view-transition-image-pair(*) {
+    overflow: clip;
+    border-radius: 14px;
+  }
+
+  ::view-transition-image-pair(zone-dapur),
+  ::view-transition-image-pair(zone-meja) {
+    border-radius: 12px;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 220ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sensor-detail-panel,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+  }
+}

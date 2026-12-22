@@ -7,6 +7,7 @@ export function CompanionSensorCard({
   valueText,
   badgeLevel,
   okBadgeText,
+  morphId,
   onClick,
 }: {
   title: string
@@ -14,12 +15,15 @@ export function CompanionSensorCard({
   valueText: string
   badgeLevel?: SafetyLevel | null
   okBadgeText?: string
+  morphId?: string
   onClick: () => void
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      data-morph-id={morphId}
+      style={morphId ? { viewTransitionName: morphId } : undefined}
       className="group flex w-full cursor-pointer flex-col gap-2.5 rounded-[14px] border border-line bg-page/45 p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/80 hover:bg-surface/65 hover:shadow-[0_8px_24px_rgba(17,51,240,0.18)] focus-visible:outline-2 focus-visible:outline-accent"
     >
       <div className="flex w-full items-center justify-between gap-2">

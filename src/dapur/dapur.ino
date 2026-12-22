@@ -32,8 +32,8 @@
 // 1. WIFI CONFIGURATION
 // =====================================================
 
-#define WIFI_SSID       "3RTV"
-#define WIFI_PASSWORD   "vv110668"
+#define WIFI_SSID       "rhiza"
+#define WIFI_PASSWORD   "123456788"
 
 // =====================================================
 // 2. FIREBASE CONFIGURATION

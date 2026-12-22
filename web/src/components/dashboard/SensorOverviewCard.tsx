@@ -1,4 +1,3 @@
-import { ArrowUpRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { SafetyLevel } from '../../types'
 import { StatusPillGrid } from './StatusPillGrid'
@@ -6,29 +5,24 @@ import { StatusPillGrid } from './StatusPillGrid'
 interface ShellProps {
   title: string
   subtitle: string
+  morphId?: string
   onClick: () => void
   children: ReactNode
   bottomContent: ReactNode
 }
 
-function SensorCardShell({ title, subtitle, onClick, children, bottomContent }: ShellProps) {
+function SensorCardShell({ title, subtitle, morphId, onClick, children, bottomContent }: ShellProps) {
   return (
     <button
       type="button"
       onClick={onClick}
+      data-morph-id={morphId}
+      style={morphId ? { viewTransitionName: morphId } : undefined}
       className="group flex h-full w-full cursor-pointer flex-col justify-between gap-4 rounded-[14px] border border-line bg-page/45 p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/80 hover:bg-surface/65 hover:shadow-[0_10px_30px_rgba(17,51,240,0.2)] focus-visible:outline-2 focus-visible:outline-accent"
     >
-      <div className="flex w-full items-center justify-between gap-2">
-        <div>
-          <h3 className="text-base font-bold text-ink">{title}</h3>
-          <p className="text-xs text-muted">{subtitle}</p>
-        </div>
-        <span
-          aria-hidden
-          className="grid size-7 shrink-0 place-items-center rounded-lg border border-line bg-page/60 text-muted transition-colors duration-200 group-hover:border-accent/70 group-hover:bg-accent-soft/70 group-hover:text-ink"
-        >
-          <ArrowUpRight size={15} />
-        </span>
+      <div className="w-full">
+        <h3 className="text-base font-bold text-ink">{title}</h3>
+        <p className="text-xs text-muted">{subtitle}</p>
       </div>
 
       <div className="w-full">{children}</div>
@@ -44,23 +38,26 @@ export function Dht22OverviewCard({
   temperature,
   humidity,
   statusOk,
+  morphId,
   onClick,
 }: {
   temperature?: number
   humidity?: number
   statusOk: boolean
+  morphId?: string
   onClick: () => void
 }) {
   return (
     <SensorCardShell
       title="DHT22"
       subtitle="Suhu & Humidity"
+      morphId={morphId}
       onClick={onClick}
       bottomContent={
         <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-page/60 px-2.5 py-2 text-[11px]">
           <span className="text-muted">Status</span>
           <span className={`font-semibold ${statusOk ? 'text-ok' : 'text-muted'}`}>
-            {statusOk ? '● Aktif  •  °C & %' : '● Menunggu data'}
+            {statusOk ? '● Aktif  •  °C & %' : '● NULL'}
           </span>
         </div>
       }
@@ -90,17 +87,20 @@ export function Mq2OverviewCard({
   ppm,
   adc,
   safetyLevel,
+  morphId,
   onClick,
 }: {
   ppm?: number
   adc?: number
   safetyLevel: SafetyLevel | null
+  morphId?: string
   onClick: () => void
 }) {
   return (
     <SensorCardShell
       title="MQ-2"
       subtitle="Gas & Asap"
+      morphId={morphId}
       onClick={onClick}
       bottomContent={<StatusPillGrid activeLevel={safetyLevel} compact />}
     >
@@ -128,16 +128,19 @@ export function Mq2OverviewCard({
 export function Ky026OverviewCard({
   adc,
   safetyLevel,
+  morphId,
   onClick,
 }: {
   adc?: number
   safetyLevel: SafetyLevel | null
+  morphId?: string
   onClick: () => void
 }) {
   return (
     <SensorCardShell
       title="KY-026"
       subtitle="Detektor Api"
+      morphId={morphId}
       onClick={onClick}
       bottomContent={<StatusPillGrid activeLevel={safetyLevel} compact />}
     >

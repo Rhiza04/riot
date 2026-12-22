@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import {
   Area,
   CartesianGrid,
@@ -72,11 +72,10 @@ function RangeButtons({ range, onChange }: { range: Range; onChange: (r: Range) 
           type="button"
           aria-pressed={range === item.id}
           onClick={() => onChange(item.id)}
-          className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs transition-colors ${
-            range === item.id
-              ? 'bg-accent-soft font-semibold text-ink'
-              : 'bg-page/60 text-muted hover:bg-surface hover:text-ink'
-          }`}
+          className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs transition-colors ${range === item.id
+            ? 'bg-accent-soft font-semibold text-ink'
+            : 'bg-page/60 text-muted hover:bg-surface hover:text-ink'
+            }`}
         >
           {item.label}
         </button>
@@ -131,8 +130,7 @@ export function ExpandedSensorDetail({
 
   const isDapur = selected !== 'meja-dht22'
   const zoneName = isDapur ? 'Dapur' : 'Meja'
-  const sensorTitle =
-    selected === 'dapur-mq2' ? 'MQ-2' : selected === 'dapur-ky026' ? 'KY-026' : 'DHT22'
+  const zoneMorphId = isDapur ? 'zone-dapur' : 'zone-meja'
 
   const dapurDhtAll = extractDapurDhtReadings(dapurReadings)
   const mq2All = extractMq2Points(dapurReadings)
@@ -310,9 +308,12 @@ export function ExpandedSensorDetail({
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-base font-bold text-ink">Analisis & Insight DHT22</h3>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-ok-bg px-2.5 py-1 text-[11px] font-semibold text-ok">
-                  <span aria-hidden className="size-1.5 rounded-full bg-ok" />
-                  {hasLive ? 'Status: OK' : 'Menunggu Data'}
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${hasLive ? 'bg-ok-bg text-ok' : 'bg-page/60 text-muted'
+                    }`}
+                >
+                  <span aria-hidden className={`size-1.5 rounded-full ${hasLive ? 'bg-ok' : 'bg-muted/50'}`} />
+                  {hasLive ? 'Status: OK' : 'Status: NULL'}
                 </span>
               </div>
 
@@ -421,17 +422,16 @@ export function ExpandedSensorDetail({
             <div className="flex items-center justify-between text-xs">
               <span className="font-semibold text-muted">Keterangan Status</span>
               <span
-                className={`font-semibold ${
-                  mq2CurrentLevel === 'BAHAYA'
-                    ? 'text-bad'
-                    : mq2CurrentLevel === 'WASPADA'
-                      ? 'text-warn'
-                      : mq2CurrentLevel === 'AMAN'
-                        ? 'text-ok'
-                        : 'text-muted'
-                }`}
+                className={`font-semibold ${mq2CurrentLevel === 'BAHAYA'
+                  ? 'text-bad'
+                  : mq2CurrentLevel === 'WASPADA'
+                    ? 'text-warn'
+                    : mq2CurrentLevel === 'AMAN'
+                      ? 'text-ok'
+                      : 'text-muted'
+                  }`}
               >
-                {mq2CurrentLevel ? `Kondisi: ${mq2CurrentLevel}` : 'Menunggu Data'}
+                {mq2CurrentLevel ? `Kondisi: ${mq2CurrentLevel}` : 'Status: NULL'}
               </span>
             </div>
             <StatusPillGrid activeLevel={mq2CurrentLevel} showLabel={false} />
@@ -651,17 +651,16 @@ export function ExpandedSensorDetail({
             <div className="flex items-center justify-between text-xs">
               <span className="font-semibold text-muted">Keterangan Status</span>
               <span
-                className={`font-semibold ${
-                  ky026CurrentLevel === 'BAHAYA'
-                    ? 'text-bad'
-                    : ky026CurrentLevel === 'WASPADA'
-                      ? 'text-warn'
-                      : ky026CurrentLevel === 'AMAN'
-                        ? 'text-ok'
-                        : 'text-muted'
-                }`}
+                className={`font-semibold ${ky026CurrentLevel === 'BAHAYA'
+                  ? 'text-bad'
+                  : ky026CurrentLevel === 'WASPADA'
+                    ? 'text-warn'
+                    : ky026CurrentLevel === 'AMAN'
+                      ? 'text-ok'
+                      : 'text-muted'
+                  }`}
               >
-                {ky026CurrentLevel ? `Kondisi: ${ky026CurrentLevel}` : 'Menunggu Data'}
+                {ky026CurrentLevel ? `Kondisi: ${ky026CurrentLevel}` : 'Status: NULL'}
               </span>
             </div>
             <StatusPillGrid activeLevel={ky026CurrentLevel} showLabel={false} />
@@ -848,23 +847,27 @@ export function ExpandedSensorDetail({
   }
 
   return (
-    <section className="flex flex-col gap-3.5 rounded-xl border-[1.5px] border-accent-soft bg-surface/80 p-5 transition-all duration-300">
+    <section
+      data-morph-id={zoneMorphId}
+      data-expanded-zone={isDapur ? 'dapur' : 'meja'}
+      style={{ viewTransitionName: zoneMorphId }}
+      className="flex scroll-mt-4 flex-col gap-3.5 rounded-xl border-[1.5px] border-accent-soft bg-surface/80 p-5 transition-all duration-300 md:scroll-mt-6"
+    >
       {/* Zone Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-xl font-bold text-ink">{zoneName}</h2>
-          <span className="rounded-full bg-info-bg px-3 py-1 text-xs font-semibold text-accent">
-            Detail Sensor: {sensorTitle}
-          </span>
-        </div>
+      <div className="flex flex-col items-start gap-2.5">
+        <h2 className="text-xl font-bold text-ink">{zoneName}</h2>
 
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-accent-soft bg-page/70 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-accent hover:bg-accent-soft/60 focus-visible:outline-2 focus-visible:outline-accent"
+          className="group inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-accent/65 bg-page/80 px-4 py-2.5 text-sm font-semibold text-ink shadow-sm transition-all duration-200 hover:border-accent hover:bg-accent-soft/75 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-accent"
         >
-          <X size={14} aria-hidden />
-          Perkecil Grid
+          <ArrowLeft
+            size={18}
+            aria-hidden
+            className="transition-transform duration-200 group-hover:-translate-x-0.5"
+          />
+          Kembali
         </button>
       </div>
 
@@ -887,79 +890,79 @@ export function ExpandedSensorDetail({
                 title: 'MQ-2',
                 summary:
                   typeof dapurLive.mq2Ppm === 'number'
-                    ? `${Math.round(dapurLive.mq2Ppm)} ppm  •  ${mq2CurrentLevel ?? '—'}`
+                    ? `${Math.round(dapurLive.mq2Ppm)} ppm`
                     : 'Gas & Asap',
                 summaryClass:
                   mq2CurrentLevel === 'BAHAYA'
                     ? 'text-bad'
                     : mq2CurrentLevel === 'WASPADA'
                       ? 'text-warn'
-                      : 'text-ok',
+                      : mq2CurrentLevel === 'AMAN'
+                        ? 'text-ok'
+                        : 'text-muted',
               },
               {
                 id: 'dapur-ky026' as const,
                 title: 'KY-026',
                 summary:
                   typeof dapurLive.ky026Adc === 'number'
-                    ? `${Math.round(dapurLive.ky026Adc)} ADC  •  ${ky026CurrentLevel ?? '—'}`
+                    ? `${Math.round(dapurLive.ky026Adc)} ADC`
                     : 'Detektor Api',
                 summaryClass:
                   ky026CurrentLevel === 'BAHAYA'
                     ? 'text-bad'
                     : ky026CurrentLevel === 'WASPADA'
                       ? 'text-warn'
-                      : 'text-ok',
+                      : ky026CurrentLevel === 'AMAN'
+                        ? 'text-ok'
+                        : 'text-muted',
               },
             ] as const
           ).map((tab) => {
             const active = selected === tab.id
+            const tabMorphId = `card-${tab.id}`
             return (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => onSelect(tab.id)}
-                className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-all ${
-                  active
-                    ? 'border-accent/85 bg-info-bg/90 shadow-[0_0_0_1px_rgba(143,164,255,0.25)]'
-                    : 'border-line bg-page/45 hover:border-accent/60 hover:bg-surface/65'
-                }`}
+                data-morph-id={tabMorphId}
+                style={{ viewTransitionName: tabMorphId }}
+                className={`flex cursor-pointer items-center rounded-xl border px-3.5 py-2.5 text-left transition-all ${active
+                  ? 'border-accent/85 bg-info-bg/90 shadow-[0_0_0_1px_rgba(143,164,255,0.25)]'
+                  : 'border-line bg-page/45 hover:border-accent/60 hover:bg-surface/65'
+                  }`}
               >
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-ink">{tab.title}</p>
                   <p className={`truncate text-xs ${tab.summaryClass}`}>{tab.summary}</p>
                 </div>
-                <span
-                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                    active ? 'bg-accent-soft text-ink' : 'bg-page/60 text-muted'
-                  }`}
-                >
-                  {active ? 'Dipilih' : 'Buka →'}
-                </span>
               </button>
             )
           })}
         </div>
       ) : (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-accent/85 bg-info-bg/90 px-3.5 py-2.5">
-          <div>
-            <p className="text-sm font-bold text-ink">DHT22</p>
-            <p className="text-xs text-muted">
-              {typeof mejaLive.temp === 'number' && typeof mejaLive.rh === 'number'
-                ? `${mejaLive.temp.toFixed(1)}°C  •  ${Math.round(mejaLive.rh)}%  •  Sama persis dengan DHT22 Dapur`
-                : 'Suhu (°C) & Humidity (%)  •  Sama persis dengan DHT22 Dapur'}
-            </p>
-          </div>
-          <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-ink">
-            Dipilih
-          </span>
+        <div
+          data-morph-id="card-meja-dht22"
+          style={{ viewTransitionName: 'card-meja-dht22' }}
+          className="rounded-xl border border-accent/85 bg-info-bg/90 px-3.5 py-2.5"
+        >
+          <p className="text-sm font-bold text-ink">DHT22</p>
+          <p className="text-xs text-muted">
+            {typeof mejaLive.temp === 'number' && typeof mejaLive.rh === 'number'
+              ? `${mejaLive.temp.toFixed(1)}°C  •  ${Math.round(mejaLive.rh)}%  •  Sama persis dengan DHT22 Dapur`
+              : 'Suhu (°C) & Humidity (%)  •  Sama persis dengan DHT22 Dapur'}
+          </p>
         </div>
       )}
 
       {/* Expanded Detail Body */}
-      {selected === 'dapur-dht22' && renderDht22Detail('Dapur')}
-      {selected === 'meja-dht22' && renderDht22Detail('Meja')}
-      {selected === 'dapur-mq2' && renderMq2Detail()}
-      {selected === 'dapur-ky026' && renderKy026Detail()}
+      <div key={selected} className="sensor-detail-panel">
+        {selected === 'dapur-dht22' && renderDht22Detail('Dapur')}
+        {selected === 'meja-dht22' && renderDht22Detail('Meja')}
+        {selected === 'dapur-mq2' && renderMq2Detail()}
+        {selected === 'dapur-ky026' && renderKy026Detail()}
+      </div>
     </section>
   )
 }

@@ -2,37 +2,37 @@ import type { SafetyLevel } from '../../types'
 
 const SAFETY_STYLES: Record<
   SafetyLevel,
-  { bg: string; text: string; activeBorder: string; idleBorder: string; dot: string }
+  { bg: string; text: string; activeBorder: string; dot: string }
 > = {
   AMAN: {
     bg: 'bg-ok-bg',
     text: 'text-ok',
     activeBorder: 'border-ok/85 ring-1 ring-ok/35',
-    idleBorder: 'border-ok/35 opacity-85',
     dot: 'bg-ok',
   },
   WASPADA: {
     bg: 'bg-warn-bg',
     text: 'text-warn',
     activeBorder: 'border-warn/85 ring-1 ring-warn/35',
-    idleBorder: 'border-warn/35 opacity-85',
     dot: 'bg-warn',
   },
   BAHAYA: {
     bg: 'bg-bad-bg',
     text: 'text-bad',
     activeBorder: 'border-bad/85 ring-1 ring-bad/35',
-    idleBorder: 'border-bad/35 opacity-85',
     dot: 'bg-bad',
   },
 }
+
+const MONOTONE_PILL_STYLE = 'border-line bg-page/50 text-muted/75 opacity-60'
+const MONOTONE_DOT_STYLE = 'bg-muted/50'
 
 const LEVELS: SafetyLevel[] = ['AMAN', 'WASPADA', 'BAHAYA']
 
 export function SafetyBadge({
   level,
   withDot = false,
-  fallback = 'NO DATA',
+  fallback = 'NULL',
 }: {
   level: SafetyLevel | null
   withDot?: boolean
@@ -41,6 +41,7 @@ export function SafetyBadge({
   if (!level) {
     return (
       <span className="inline-flex items-center gap-1.5 rounded-full bg-page/60 px-2.5 py-1 text-[11px] font-semibold text-muted">
+        {withDot && <span aria-hidden className={`size-1.5 rounded-full ${MONOTONE_DOT_STYLE}`} />}
         {fallback}
       </span>
     )
@@ -68,7 +69,12 @@ export function StatusPillGrid({
 }) {
   return (
     <div className="space-y-1.5">
-      {showLabel && <p className="text-[11px] font-semibold text-muted">Status</p>}
+      {showLabel && (
+        <div className="flex items-center justify-between text-[11px] font-semibold">
+          <span className="text-muted">Status</span>
+          {activeLevel === null && <span className="text-muted">NULL</span>}
+        </div>
+      )}
       <div className="grid grid-cols-3 gap-1.5">
         {LEVELS.map((level) => {
           const style = SAFETY_STYLES[level]
@@ -76,11 +82,13 @@ export function StatusPillGrid({
           return (
             <div
               key={level}
-              className={`flex items-center justify-center rounded-lg border font-semibold whitespace-nowrap transition-all ${
-                compact ? 'gap-1 px-1.5 py-1.5 text-[10px] 2xl:text-[11px]' : 'gap-1.5 px-2.5 py-2 text-[11px]'
-              } ${style.bg} ${style.text} ${isActive ? style.activeBorder : style.idleBorder}`}
+              className={`flex items-center justify-center rounded-lg border font-semibold whitespace-nowrap transition-all ${compact ? 'gap-1 px-1.5 py-1.5 text-[10px] 2xl:text-[11px]' : 'gap-1.5 px-2.5 py-2 text-[11px]'
+                } ${isActive ? `${style.bg} ${style.text} ${style.activeBorder}` : MONOTONE_PILL_STYLE}`}
             >
-              <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${style.dot}`} />
+              <span
+                aria-hidden
+                className={`size-1.5 shrink-0 rounded-full ${isActive ? style.dot : MONOTONE_DOT_STYLE}`}
+              />
               <span>{level}</span>
             </div>
           )

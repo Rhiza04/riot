@@ -9,17 +9,20 @@ export interface SensorReading {
   Temperature?: number
   Humidity?: number
   Status?: string
+  TimestampUnixMs?: number
 }
 
 export interface Mq2Reading {
   PPM?: number
   ADC?: number
   Status?: string
+  TimestampUnixMs?: number
 }
 
 export interface Ky026Reading {
   ADC?: number
   Status?: string
+  TimestampUnixMs?: number
 }
 
 export interface LatestSensorData {
